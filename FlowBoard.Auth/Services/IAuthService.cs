@@ -12,12 +12,12 @@ namespace FlowBoard.Auth.Services
         Task<string> RefreshToken(string token);
 
         Task<ApplicationUser> GetUserByEmail(string email);
-        Task<ApplicationUser> GetUserById(string userId); // ✅ FIXED
+        Task<ApplicationUser> GetUserById(string userId);
 
-        Task<ApplicationUser> UpdateProfile(string userId, UpdateProfileRequest request); // ✅ FIXED
+        Task<ApplicationUser> UpdateProfile(string userId, UpdateProfileRequest request); 
         Task ChangePassword(ChangePasswordRequest request);
 
-        Task DeactivateAccount(string userId); // ✅ FIXED
+        Task DeactivateAccount(string userId);
 
         Task<List<ApplicationUser>> SearchUsers(string query);
         Task<AuthResponse> HandleOAuthLogin(string email, string fullName, string provider);

@@ -1,18 +1,24 @@
-# FlowBoard — Auth/User Service
+# FlowBoard — Task Management & Collaboration Platform (.NET Edition)
 
-> Microservice #1 of the FlowBoard Task Management & Collaboration Platform (.NET Edition)
+> A microservices-based task management platform built with ASP.NET Core 8, Entity Framework Core, and PostgreSQL.
 
-## Overview
+---
 
-The Auth/User Service is the security gateway for the entire FlowBoard platform. It handles:
+## Microservices Overview
 
-- User registration & login with JWT authentication
-- OAuth2 social login (Google & GitHub)
-- JWT token generation, validation & refresh
-- User profile management
-- Password change
-- Account deactivation
-- User search
+| # | Service | Status | Port |
+|---|---|---|---|
+| 1 | **Auth/User-Service** (UC1) | ✅ Complete | `http://localhost:5151` |
+| 2 | **Workspace-Service** (UC2) | ✅ Complete | `http://localhost:5195` |
+| 3 | Board-Service | 🔜 Upcoming | — |
+| 4 | Task-Service | 🔜 Upcoming | — |
+| 5 | Comment-Service | 🔜 Upcoming | — |
+| 6 | Notification-Service | 🔜 Upcoming | — |
+| 7 | File/Attachment-Service | 🔜 Upcoming | — |
+| 8 | Activity/Audit-Service | 🔜 Upcoming | — |
+| 9 | Email-Service | 🔜 Upcoming | — |
+
+---
 
 ## Tech Stack
 
@@ -21,68 +27,104 @@ The Auth/User Service is the security gateway for the entire FlowBoard platform.
 | Framework | ASP.NET Core 8 |
 | ORM | Entity Framework Core 8 |
 | Database | PostgreSQL (via Npgsql) |
-| Auth | JWT Bearer + OAuth2 |
+| Auth | JWT Bearer Tokens |
 | Password Hashing | ASP.NET Core Identity PasswordHasher |
 | API Docs | Swagger / Swashbuckle |
 
-## Project Structure
+---
+
+## Solution Structure
 
 ```
-FlowBoard.Auth/
-├── Config/
-│   └── JwtSettings.cs          # Strongly-typed JWT config
-├── Controllers/
-│   ├── AuthController.cs       # Core auth endpoints
-│   └── OAuthController.cs      # Google & GitHub OAuth
-├── DTOs/
-│   ├── AuthResponse.cs
-│   ├── ChangePasswordRequest.cs
-│   ├── LoginRequest.cs
-│   ├── RegisterRequest.cs
-│   └── UpdateProfileRequest.cs
-├── Exceptions/
-│   └── CustomExceptions.cs     # Domain exceptions
-├── Infrastructure/
-│   └── AuthDbContext.cs        # EF Core DbContext
-├── Middleware/
-│   └── ExceptionMiddleware.cs  # Global error handling
-├── Migrations/                  # EF Core migrations
-├── Models/
-│   └── ApplicationUser.cs      # POCO / Identity entity
-├── Repositories/
-│   ├── IUserRepository.cs
-│   └── UserRepository.cs
-├── Services/
-│   ├── IAuthService.cs
-│   └── AuthServiceImpl.cs
-├── appsettings.json
-└── Program.cs
+FlowBoard/
+├── FlowBoard.sln
+├── FlowBoard.Auth/                  # UC1 — Auth/User Service
+│   ├── Config/
+│   │   └── JwtSettings.cs
+│   ├── Controllers/
+│   │   ├── AuthController.cs
+│   │   └── OAuthController.cs
+│   ├── DTOs/
+│   │   ├── AuthResponse.cs
+│   │   ├── ChangePasswordRequest.cs
+│   │   ├── LoginRequest.cs
+│   │   ├── RegisterRequest.cs
+│   │   └── UpdateProfileRequest.cs
+│   ├── Exceptions/
+│   │   └── CustomExceptions.cs
+│   ├── Infrastructure/
+│   │   └── AuthDbContext.cs
+│   ├── Middleware/
+│   │   └── ExceptionMiddleware.cs
+│   ├── Migrations/
+│   ├── Models/
+│   │   └── ApplicationUser.cs
+│   ├── Repositories/
+│   │   ├── IUserRepository.cs
+│   │   └── UserRepository.cs
+│   ├── Services/
+│   │   ├── IAuthService.cs
+│   │   └── AuthServiceImpl.cs
+│   ├── appsettings.json
+│   └── Program.cs
+│
+└── FlowBoard.Workspace/             # UC2 — Workspace Service
+    ├── Controllers/
+    │   └── WorkspaceController.cs
+    ├── DTOs/
+    │   ├── CreateWorkspaceRequest.cs
+    │   ├── UpdateWorkspaceRequest.cs
+    │   └── AddMemberRequest.cs
+    ├── Exceptions/
+    │   ├── CustomExceptions.cs
+    │   └── ExceptionMiddleware.cs
+    ├── Infrastructure/
+    │   └── WorkspaceDbContext.cs
+    ├── Migrations/
+    ├── Models/
+    │   ├── Workspace.cs
+    │   └── WorkspaceMember.cs
+    ├── Repositories/
+    │   ├── IWorkspaceRepository.cs
+    │   └── WorkspaceRepository.cs
+    ├── Services/
+    │   ├── IWorkspaceService.cs
+    │   └── WorkspaceServiceImpl.cs
+    ├── appsettings.json
+    └── Program.cs
 ```
 
-## API Endpoints
+---
+
+## UC1 — Auth/User Service
+
+### Responsibilities
+- User registration & login with JWT authentication
+- OAuth2 social login (Google & GitHub)
+- JWT token generation, validation & refresh
+- User profile management (view, update, change password)
+- Account deactivation & user search
+
+### API Endpoints
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| POST | `/api/auth/register` | ❌ | Register new user |
-| POST | `/api/auth/login` | ❌ | Login, returns JWT |
-| POST | `/api/auth/logout` | ✅ | Logout |
+| POST | `/api/auth/register` | ❌ | Register a new user |
+| POST | `/api/auth/login` | ❌ | Login, returns JWT token |
+| POST | `/api/auth/logout` | ✅ | Logout current session |
 | POST | `/api/auth/refresh` | ❌ | Refresh JWT token |
 | GET | `/api/auth/profile` | ✅ | Get current user profile |
-| PUT | `/api/auth/profile` | ✅ | Update profile |
+| PUT | `/api/auth/profile` | ✅ | Update user profile |
 | PUT | `/api/auth/password` | ✅ | Change password |
 | GET | `/api/auth/search?query=` | ✅ | Search users by name |
 | DELETE | `/api/auth/deactivate` | ✅ | Deactivate account |
-| GET | `/api/auth/oauth/google` | ❌ | Google OAuth login |
-| GET | `/api/auth/oauth/github` | ❌ | GitHub OAuth login |
+| GET | `/api/auth/oauth/google` | ❌ | Initiate Google OAuth |
+| GET | `/api/auth/oauth/github` | ❌ | Initiate GitHub OAuth |
 | GET | `/api/auth/oauth/callback` | ❌ | OAuth callback handler |
 
-## Getting Started
+### Setup — Auth Service
 
-### Prerequisites
-- .NET 8 SDK
-- PostgreSQL running locally
-
-### 1. Configure `appsettings.json`
+#### 1. Configure `appsettings.json`
 
 ```json
 {
@@ -106,43 +148,135 @@ FlowBoard.Auth/
 }
 ```
 
-### 2. Apply Migrations
+#### 2. Apply migrations & run
 
 ```bash
+cd FlowBoard.Auth
 dotnet ef database update
-```
-
-### 3. Run
-
-```bash
 dotnet run
 ```
 
-Swagger UI available at: `http://localhost:5000/swagger`
+Swagger UI: `http://localhost:5151/swagger`
+
+---
+
+## UC2 — Workspace Service
+
+### Responsibilities
+- Full workspace CRUD (create, read, update, delete)
+- Workspace visibility control (PUBLIC / PRIVATE)
+- Anonymous access gating — private workspaces return 403 to unauthenticated callers
+- Member management — add, remove, update role (ADMIN / MEMBER)
+- Owner is automatically added as ADMIN on workspace creation
+- Owner cannot be removed from a workspace
+- Only ADMIN members can remove other members
+
+### Key Components
+
+| Component | Role |
+|---|---|
+| `Workspace` | Entity — WorkspaceId, Name, Description, OwnerId, Visibility, LogoUrl, CreatedAt, UpdatedAt |
+| `WorkspaceMember` | Entity — MemberId, WorkspaceId, UserId, Role, JoinedAt |
+| `IWorkspaceRepository` | Data access interface |
+| `WorkspaceRepository` | EF Core implementation |
+| `IWorkspaceService` | Business logic interface |
+| `WorkspaceServiceImpl` | Business logic implementation |
+| `WorkspaceController` | REST API — exposes `/api/workspaces` |
+| `ExceptionMiddleware` | Global error handler — maps exceptions to HTTP status codes |
+
+### API Endpoints
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/workspaces` | ✅ | Create workspace (owner auto-added as ADMIN) |
+| GET | `/api/workspaces/{id}` | ⚠️ | Get by ID (PUBLIC = open, PRIVATE = auth required) |
+| GET | `/api/workspaces/owner/{ownerId}` | ✅ | Get all workspaces by owner |
+| GET | `/api/workspaces/member/{userId}` | ✅ | Get all workspaces user is a member of |
+| GET | `/api/workspaces/public` | ❌ | Get all public workspaces |
+| PUT | `/api/workspaces/{id}` | ✅ | Update workspace details |
+| DELETE | `/api/workspaces/{id}` | ✅ | Delete workspace (owner only) |
+| POST | `/api/workspaces/{id}/members` | ✅ | Add a member with role |
+| DELETE | `/api/workspaces/{id}/members/{userId}` | ✅ | Remove a member (ADMIN only) |
+| PUT | `/api/workspaces/{id}/members/{userId}/role` | ✅ | Update member role |
+| GET | `/api/workspaces/{id}/members` | ✅ | List all members |
+
+### Setup — Workspace Service
+
+#### 1. Configure `appsettings.json`
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=flowboard_workspace;Username=postgres;Password=YOUR_PASSWORD"
+  },
+  "Jwt": {
+    "Secret": "YourSuperSecretKeyMustBeAtLeast32CharactersLong!"
+  }
+}
+```
+
+> ⚠️ The `Jwt:Secret` must be **identical** to the one in `FlowBoard.Auth/appsettings.json` — tokens are issued by Auth and validated by Workspace.
+
+#### 2. Apply migrations & run
+
+```bash
+cd FlowBoard.Workspace
+dotnet ef database update
+dotnet run
+```
+
+Swagger UI: `http://localhost:5195/swagger`
+
+#### 3. Authenticating in Swagger
+
+1. Run `FlowBoard.Auth` and call `POST /api/auth/login` to get a JWT token.
+2. Open `http://localhost:5195/swagger`.
+3. Click **Authorize** (top right).
+4. Paste **only the token** — no `Bearer ` prefix. Swagger adds it automatically.
+5. Click **Authorize** → all protected endpoints are now unlocked.
+
+---
+
+## Running Both Services Together
+
+Open two terminals:
+
+```bash
+# Terminal 1 — Auth Service
+cd FlowBoard/FlowBoard.Auth
+dotnet run
+
+# Terminal 2 — Workspace Service
+cd FlowBoard/FlowBoard.Workspace
+dotnet run
+```
+
+Both databases are created automatically on first run via `db.Database.Migrate()` in `Program.cs`.
+
+---
 
 ## Environment Variables (Production)
 
 Never commit real secrets. Use environment variables in production:
 
 ```bash
-export ConnectionStrings__DefaultConnection="Host=...;..."
-export Jwt__Secret="your-production-secret"
+# Auth Service
+export ConnectionStrings__DefaultConnection="Host=...;Database=flowboard_auth;..."
+export Jwt__Secret="your-production-secret-min-32-chars"
 export OAuth__Google__ClientId="..."
 export OAuth__Google__ClientSecret="..."
 export OAuth__GitHub__ClientId="..."
 export OAuth__GitHub__ClientSecret="..."
+
+# Workspace Service
+export ConnectionStrings__DefaultConnection="Host=...;Database=flowboard_workspace;..."
+export Jwt__Secret="your-production-secret-min-32-chars"
 ```
 
-## Part of FlowBoard Microservices
+---
 
-| # | Service | Status |
-|---|---|---|
-| 1 | Auth/User-Service | ✅ Complete |
-| 2 | Project-Service | 🔜 |
-| 3 | Board-Service | 🔜 |
-| 4 | Task-Service | 🔜 |
-| 5 | Comment-Service | 🔜 |
-| 6 | Notification-Service | 🔜 |
-| 7 | File/Attachment-Service | 🔜 |
-| 8 | Activity/Audit-Service | 🔜 |
-| 9 | Email-Service | 🔜 |
+## Prerequisites
+
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [PostgreSQL 14+](https://www.postgresql.org/download/)
+- [Visual Studio 2022](https://visualstudio.microsoft.com/) or [VS Code](https://code.visualstudio.com/) with C# extension

@@ -13,7 +13,7 @@ namespace FlowBoard.Workspace.Repositories
             _context = context;
         }
 
-        public async Task<List<Models.Workspace>> FindByOwnerId(int ownerId)
+        public async Task<List<Models.Workspace>> FindByOwnerId(string ownerId)
             => await _context.Workspaces
                 .Where(w => w.OwnerId == ownerId)
                 .Include(w => w.Members)
@@ -24,7 +24,7 @@ namespace FlowBoard.Workspace.Repositories
                 .Include(w => w.Members)
                 .FirstOrDefaultAsync(w => w.WorkspaceId == workspaceId);
 
-        public async Task<List<Models.Workspace>> FindByMemberUserId(int userId)
+        public async Task<List<Models.Workspace>> FindByMemberUserId(string userId)
             => await _context.Workspaces
                 .Include(w => w.Members)
                 .Where(w => w.Members.Any(m => m.UserId == userId))
@@ -35,11 +35,11 @@ namespace FlowBoard.Workspace.Repositories
                 .Where(w => w.Visibility == visibility)
                 .ToListAsync();
 
-        public async Task<bool> ExistsByNameAndOwnerId(string name, int ownerId)
+        public async Task<bool> ExistsByNameAndOwnerId(string name, string ownerId)
             => await _context.Workspaces
                 .AnyAsync(w => w.Name == name && w.OwnerId == ownerId);
 
-        public async Task<int> CountByOwnerId(int ownerId)
+        public async Task<int> CountByOwnerId(string ownerId)
             => await _context.Workspaces
                 .CountAsync(w => w.OwnerId == ownerId);
 
@@ -68,7 +68,7 @@ namespace FlowBoard.Workspace.Repositories
             }
         }
 
-        public async Task<WorkspaceMember?> FindMember(int workspaceId, int userId)
+        public async Task<WorkspaceMember?> FindMember(int workspaceId, string userId)
             => await _context.WorkspaceMembers
                 .FirstOrDefaultAsync(m => m.WorkspaceId == workspaceId
                                        && m.UserId == userId);
@@ -92,7 +92,7 @@ namespace FlowBoard.Workspace.Repositories
             return member;
         }
 
-        public async Task DeleteMember(int workspaceId, int userId)
+        public async Task DeleteMember(int workspaceId, string userId)
         {
             var member = await FindMember(workspaceId, userId);
             if (member != null)
@@ -102,7 +102,7 @@ namespace FlowBoard.Workspace.Repositories
             }
         }
 
-        public async Task<bool> IsMember(int workspaceId, int userId)
+        public async Task<bool> IsMember(int workspaceId, string userId)
             => await _context.WorkspaceMembers
                 .AnyAsync(m => m.WorkspaceId == workspaceId && m.UserId == userId);
     }

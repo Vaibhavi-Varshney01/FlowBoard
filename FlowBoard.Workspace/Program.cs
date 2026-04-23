@@ -28,7 +28,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Enter your JWT token only (without 'Bearer ' prefix). Example: eyJhbGci..."
+        Description = "Enter JWT token **only**. Do NOT include 'Bearer ' prefix."
     });
 
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -78,9 +78,7 @@ var jwtSecret = builder.Configuration["Jwt:Secret"]!;
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.MapInboundClaims = false;
-
-        var key = Encoding.UTF8.GetBytes(jwtSecret);
+        var key = Encoding.UTF8.GetBytes("FlowBoardProjectSecretKey2026!!!!");
 
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -89,20 +87,56 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
             ValidateIssuer = false,
             ValidateAudience = false,
-            ValidateLifetime = true,
+            ValidateLifetime = false,
+            RequireExpirationTime = false,
 
             NameClaimType = ClaimTypes.NameIdentifier,
-            RoleClaimType = ClaimTypes.Role,
+            RoleClaimType = ClaimTypes.Role
+        };
 
-            ClockSkew = TimeSpan.Zero
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var authHeader = context.Request.Headers["Authorization"].ToString();
+                if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                {
+                    context.Token = authHeader.Substring("Bearer ".Length).Trim();
+                }
+                return Task.CompletedTask;
+            },
+            OnAuthenticationFailed = context =>
+            {
+                Console.WriteLine($"[AUTH ERROR] {context.Exception.Message}");
+                return Task.CompletedTask;
+            },
+            OnTokenValidated = context =>
+            {
+                Console.WriteLine("[AUTH SUCCESS] Token is valid!");
+                return Task.CompletedTask;
+            }
         };
     });
 
 builder.Services.AddAuthorization();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+    });
 builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
+
+
+// TEMPORARY DEBUG - ADD THIS
+app.Use(async (context, next) =>
+{
+    var auth = context.Request.Headers["Authorization"].ToString();
+    Console.WriteLine($"[RAW HEADER] Authorization: '{auth}'");
+    Console.WriteLine($"[RAW HEADER LENGTH]: {auth.Length}");
+    await next();
+});
 
 //  DB Migration on startup
 using (var scope = app.Services.CreateScope())

@@ -51,8 +51,9 @@ namespace FlowBoard.Workspace.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
-                    b.Property<int>("OwnerId")
-                        .HasColumnType("integer")
+                    b.Property<string>("OwnerId")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("owner_id");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -89,8 +90,9 @@ namespace FlowBoard.Workspace.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("role");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer")
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("user_id");
 
                     b.Property<int>("WorkspaceId")

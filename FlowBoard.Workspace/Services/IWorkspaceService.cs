@@ -5,16 +5,16 @@ namespace FlowBoard.Workspace.Services
 {
     public interface IWorkspaceService
     {
-        Task<Workspace> CreateWorkspace(CreateWorkspaceRequest request);
-        Task<Workspace> GetById(int workspaceId);
-        Task<List<Workspace>> GetByOwner(int ownerId);
-        Task<List<Workspace>> GetByMember(int userId);
-        Task<List<Workspace>> GetPublicWorkspaces();
-        Task<Workspace> UpdateWorkspace(int workspaceId, UpdateWorkspaceRequest request);
-        Task DeleteWorkspace(int workspaceId, int requestingUserId);
+        Task<Models.Workspace> CreateWorkspace(CreateWorkspaceRequest request);
+        Task<Models.Workspace> GetById(int workspaceId);
+        Task<List<Models.Workspace>> GetByOwner(string ownerId);
+        Task<List<Models.Workspace>> GetByMember(string userId);
+        Task<List<Models.Workspace>> GetPublicWorkspaces();
+        Task<Models.Workspace> UpdateWorkspace(int workspaceId, UpdateWorkspaceRequest request);
+        Task DeleteWorkspace(int workspaceId, string requestingUserId);
         Task<WorkspaceMember> AddMember(int workspaceId, AddMemberRequest request);
-        Task RemoveMember(int workspaceId, int userId, int requestingUserId);
-        Task<WorkspaceMember> UpdateMemberRole(int workspaceId, int userId, string newRole);
+        Task RemoveMember(int workspaceId, string userId, string requestingUserId);
+        Task<WorkspaceMember> UpdateMemberRole(int workspaceId, string userId, string newRole);
         Task<List<WorkspaceMember>> GetMembers(int workspaceId);
     }
 }

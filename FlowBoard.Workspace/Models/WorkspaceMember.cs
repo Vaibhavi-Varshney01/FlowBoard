@@ -16,7 +16,7 @@ namespace FlowBoard.Workspace.Models
 
         [Required]
         [Column("user_id")]
-        public int UserId { get; set; }
+        public string UserId { get; set; } = string.Empty;
 
         [Column("role")]
         [MaxLength(20)]

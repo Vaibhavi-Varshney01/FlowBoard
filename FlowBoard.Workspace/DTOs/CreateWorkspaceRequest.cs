@@ -3,7 +3,7 @@ namespace FlowBoard.Workspace.DTOs
     public record CreateWorkspaceRequest(
         string Name,
         string? Description,
-        int OwnerId,
+        string OwnerId,
         string Visibility,
         string? LogoUrl
     );

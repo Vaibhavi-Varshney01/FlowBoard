@@ -21,7 +21,7 @@ namespace FlowBoard.Workspace.Models
 
         [Required]
         [Column("owner_id")]
-        public int OwnerId { get; set; }
+        public string OwnerId { get; set; } = string.Empty;
 
         [Column("visibility")]
         [MaxLength(10)]

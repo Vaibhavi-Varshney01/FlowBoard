@@ -11,7 +11,6 @@ namespace FlowBoard.Workspace.Controllers
     /// </summary>
     [ApiController]
     [Route("api/workspaces")]
-    [Authorize]
     public class WorkspaceController : ControllerBase
     {
         private readonly IWorkspaceService _wsService;
@@ -22,7 +21,7 @@ namespace FlowBoard.Workspace.Controllers
         }
 
         /// <summary>Extracts the authenticated user's ID from the JWT claim.</summary>
-        private int GetCurrentUserId()
+        private string GetCurrentUserId()
         {
             var claim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)
                         ?? User.FindFirst("sub");
@@ -30,7 +29,7 @@ namespace FlowBoard.Workspace.Controllers
             if (claim == null)
                 throw new UnauthorizedAccessException("User identity claim not found in token.");
 
-            return int.Parse(claim.Value);
+            return claim.Value;
         }
 
         // ─────────────────────────────────────────────
@@ -42,6 +41,7 @@ namespace FlowBoard.Workspace.Controllers
         /// <response code="201">Workspace created successfully.</response>
         /// <response code="409">A workspace with this name already exists for the owner.</response>
         [HttpPost]
+        [Authorize]
         [ProducesResponseType(typeof(FlowBoard.Workspace.Models.Workspace), 201)]
         [ProducesResponseType(typeof(object), 409)]
         public async Task<IActionResult> Create([FromBody] CreateWorkspaceRequest request)
@@ -89,8 +89,9 @@ namespace FlowBoard.Workspace.Controllers
         /// <param name="ownerId">The user ID of the owner.</param>
         /// <response code="200">List of workspaces.</response>
         [HttpGet("owner/{ownerId}")]
+        [Authorize]
         [ProducesResponseType(typeof(List<FlowBoard.Workspace.Models.Workspace>), 200)]
-        public async Task<IActionResult> GetByOwner(int ownerId)
+        public async Task<IActionResult> GetByOwner(string ownerId)
         {
             var workspaces = await _wsService.GetByOwner(ownerId);
             return Ok(workspaces);
@@ -100,8 +101,9 @@ namespace FlowBoard.Workspace.Controllers
         /// <param name="userId">The user ID to look up membership for.</param>
         /// <response code="200">List of workspaces.</response>
         [HttpGet("member/{userId}")]
+        [Authorize]
         [ProducesResponseType(typeof(List<FlowBoard.Workspace.Models.Workspace>), 200)]
-        public async Task<IActionResult> GetByMember(int userId)
+        public async Task<IActionResult> GetByMember(string userId)
         {
             var workspaces = await _wsService.GetByMember(userId);
             return Ok(workspaces);
@@ -124,6 +126,7 @@ namespace FlowBoard.Workspace.Controllers
         /// <response code="200">Updated workspace.</response>
         /// <response code="404">Workspace not found.</response>
         [HttpPut("{id}")]
+        [Authorize]
         [ProducesResponseType(typeof(FlowBoard.Workspace.Models.Workspace), 200)]
         [ProducesResponseType(typeof(object), 404)]
         public async Task<IActionResult> Update(
@@ -150,6 +153,7 @@ namespace FlowBoard.Workspace.Controllers
         /// <response code="403">Caller is not the workspace owner.</response>
         /// <response code="404">Workspace not found.</response>
         [HttpDelete("{id}")]
+        [Authorize]
         [ProducesResponseType(204)]
         [ProducesResponseType(403)]
         [ProducesResponseType(typeof(object), 404)]
@@ -182,6 +186,7 @@ namespace FlowBoard.Workspace.Controllers
         /// <response code="404">Workspace not found.</response>
         /// <response code="409">User is already a member of this workspace.</response>
         [HttpPost("{id}/members")]
+        [Authorize]
         [ProducesResponseType(typeof(FlowBoard.Workspace.Models.WorkspaceMember), 200)]
         [ProducesResponseType(typeof(object), 404)]
         [ProducesResponseType(typeof(object), 409)]
@@ -215,11 +220,12 @@ namespace FlowBoard.Workspace.Controllers
         /// <response code="403">Caller is not an admin.</response>
         /// <response code="404">Workspace or member not found.</response>
         [HttpDelete("{id}/members/{userId}")]
+        [Authorize]
         [ProducesResponseType(204)]
         [ProducesResponseType(typeof(object), 400)]
         [ProducesResponseType(403)]
         [ProducesResponseType(typeof(object), 404)]
-        public async Task<IActionResult> RemoveMember(int id, int userId)
+        public async Task<IActionResult> RemoveMember(int id, string userId)
         {
             try
             {
@@ -248,11 +254,12 @@ namespace FlowBoard.Workspace.Controllers
         /// <response code="200">Updated member record.</response>
         /// <response code="404">Member not found in this workspace.</response>
         [HttpPut("{id}/members/{userId}/role")]
+        [Authorize]
         [ProducesResponseType(typeof(FlowBoard.Workspace.Models.WorkspaceMember), 200)]
         [ProducesResponseType(typeof(object), 404)]
         public async Task<IActionResult> UpdateRole(
             int id,
-            int userId,
+            string userId,
             [FromBody] string newRole)
         {
             try
@@ -270,6 +277,7 @@ namespace FlowBoard.Workspace.Controllers
         /// <param name="id">Workspace ID.</param>
         /// <response code="200">List of workspace members.</response>
         [HttpGet("{id}/members")]
+        [Authorize]
         [ProducesResponseType(typeof(List<FlowBoard.Workspace.Models.WorkspaceMember>), 200)]
         public async Task<IActionResult> GetMembers(int id)
         {

@@ -15,10 +15,17 @@ using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
+Console.WriteLine(">>> FLOWBOARD AUTH SERVICE STARTING - VERSION 2.0 <<<");
 
 // Swagger with JWT
 builder.Services.AddSwaggerGen(options =>
 {
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "FlowBoard Auth Service",
+        Version = "v1"
+    });
+
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -26,7 +33,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Enter 'Bearer YOUR_TOKEN'"
+        Description = "Enter JWT token **only**. Do NOT include 'Bearer ' prefix."
     });
 
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -67,9 +74,9 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-    options.MapInboundClaims = false; // 🔥 IMPORTANT
-
-    var key = Encoding.UTF8.GetBytes(jwtSecret);
+    var secretString = "FlowBoardProjectSecretKey2026!!!!";
+    Console.WriteLine($"[DEBUG] Auth Service using Secret Key: {secretString}");
+    var key = Encoding.UTF8.GetBytes(secretString);
 
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -78,12 +85,25 @@ builder.Services.AddAuthentication(options =>
 
         ValidateIssuer = false,
         ValidateAudience = false,
-        ValidateLifetime = true,
+        ValidateLifetime = false,
+        RequireExpirationTime = false,
 
-        NameClaimType = ClaimTypes.NameIdentifier, // 🔥 IMPORTANT
-        RoleClaimType = ClaimTypes.Role,           // 🔥 IMPORTANT
+        NameClaimType = ClaimTypes.NameIdentifier,
+        RoleClaimType = ClaimTypes.Role
+    };
 
-        ClockSkew = TimeSpan.Zero
+    options.Events = new JwtBearerEvents
+    {
+        OnAuthenticationFailed = context =>
+        {
+            Console.WriteLine($"[AUTH ERROR] {context.Exception.Message}");
+            return Task.CompletedTask;
+        },
+        OnTokenValidated = context =>
+        {
+            Console.WriteLine("[AUTH SUCCESS] Token is valid!");
+            return Task.CompletedTask;
+        }
     };
 });
 
@@ -92,6 +112,14 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
+
+// DB Migration
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
+    db.Database.Migrate();
+}
+
 // Middleware
 app.UseMiddleware<ExceptionMiddleware>();
 

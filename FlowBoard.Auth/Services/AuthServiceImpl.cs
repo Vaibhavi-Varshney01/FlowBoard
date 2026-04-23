@@ -146,7 +146,7 @@ namespace FlowBoard.Auth.Services
             try
             {
                 var handler = new JwtSecurityTokenHandler();
-                var key = Encoding.UTF8.GetBytes(_jwtSettings.Secret);
+                var key = Encoding.UTF8.GetBytes("FlowBoardProjectSecretKey2026!!!!");
 
                 handler.ValidateToken(token, new TokenValidationParameters
                 {
@@ -231,8 +231,10 @@ namespace FlowBoard.Auth.Services
         //JWT GENERATION
         private string GenerateJwt(ApplicationUser user)
         {
+            var secretString = "FlowBoardProjectSecretKey2026!!!!";
+            Console.WriteLine($"[DEBUG] Signing token with key: {secretString}");
             var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(_jwtSettings.Secret)
+                Encoding.UTF8.GetBytes(secretString)
             );
 
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -245,9 +247,14 @@ namespace FlowBoard.Auth.Services
                 new Claim(ClaimTypes.Role, user.Role)
             };
 
+            // Force 7 days for testing to avoid immediate expiry
+            var expiry = DateTime.UtcNow.AddDays(7); 
+            
+            Console.WriteLine($"[AUTH] Generating token for {user.Email}. Expires at (UTC): {expiry}");
+
             var token = new JwtSecurityToken(
                 claims: claims,
-                expires: DateTime.UtcNow.AddHours(_jwtSettings.ExpiryHours),
+                expires: expiry,
                 signingCredentials: creds
             );
 

@@ -13,13 +13,13 @@ namespace FlowBoard.Workspace.Services
             _workspaceRepository = workspaceRepository;
         }
 
-        public async Task<Workspace> CreateWorkspace(CreateWorkspaceRequest request)
+        public async Task<Models.Workspace> CreateWorkspace(CreateWorkspaceRequest request)
         {
             if (await _workspaceRepository.ExistsByNameAndOwnerId(request.Name, request.OwnerId))
                 throw new InvalidOperationException(
                     "A workspace with this name already exists for this user.");
 
-            var workspace = new Workspace
+            var workspace = new Models.Workspace
             {
                 Name        = request.Name,
                 Description = request.Description,
@@ -45,20 +45,20 @@ namespace FlowBoard.Workspace.Services
             return saved;
         }
 
-        public async Task<Workspace> GetById(int workspaceId)
+        public async Task<Models.Workspace> GetById(int workspaceId)
             => await _workspaceRepository.FindByWorkspaceId(workspaceId)
                ?? throw new KeyNotFoundException($"Workspace {workspaceId} not found.");
 
-        public async Task<List<Workspace>> GetByOwner(int ownerId)
+        public async Task<List<Models.Workspace>> GetByOwner(string ownerId)
             => await _workspaceRepository.FindByOwnerId(ownerId);
 
-        public async Task<List<Workspace>> GetByMember(int userId)
+        public async Task<List<Models.Workspace>> GetByMember(string userId)
             => await _workspaceRepository.FindByMemberUserId(userId);
 
-        public async Task<List<Workspace>> GetPublicWorkspaces()
+        public async Task<List<Models.Workspace>> GetPublicWorkspaces()
             => await _workspaceRepository.FindByVisibility("PUBLIC");
 
-        public async Task<Workspace> UpdateWorkspace(
+        public async Task<Models.Workspace> UpdateWorkspace(
             int workspaceId,
             UpdateWorkspaceRequest request)
         {
@@ -73,7 +73,7 @@ namespace FlowBoard.Workspace.Services
             return await _workspaceRepository.Update(workspace);
         }
 
-        public async Task DeleteWorkspace(int workspaceId, int requestingUserId)
+        public async Task DeleteWorkspace(int workspaceId, string requestingUserId)
         {
             var workspace = await _workspaceRepository.FindByWorkspaceId(workspaceId)
                 ?? throw new KeyNotFoundException($"Workspace {workspaceId} not found.");
@@ -108,8 +108,8 @@ namespace FlowBoard.Workspace.Services
 
         public async Task RemoveMember(
             int workspaceId,
-            int userId,
-            int requestingUserId)
+            string userId,
+            string requestingUserId)
         {
             var workspace = await _workspaceRepository.FindByWorkspaceId(workspaceId)
                 ?? throw new KeyNotFoundException($"Workspace {workspaceId} not found.");
@@ -128,7 +128,7 @@ namespace FlowBoard.Workspace.Services
 
         public async Task<WorkspaceMember> UpdateMemberRole(
             int workspaceId,
-            int userId,
+            string userId,
             string newRole)
         {
             var member = await _workspaceRepository.FindMember(workspaceId, userId)

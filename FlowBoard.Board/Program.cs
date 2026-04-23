@@ -55,6 +55,9 @@ builder.Services.AddDbContext<BoardDbContext>(options =>
 builder.Services.AddScoped<IBoardRepository, BoardRepository>();
 builder.Services.AddScoped<IBoardService, BoardServiceImpl>();
 
+// ADDED: HttpClient for Saga — List Service call karne ke liye
+builder.Services.AddHttpClient();
+
 // Required for IHttpContextAccessor in the policy handler
 builder.Services.AddHttpContextAccessor();
 

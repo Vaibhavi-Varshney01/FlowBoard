@@ -11,7 +11,7 @@
 | 1 | **Auth/User-Service** (UC1) | ✅ Complete | `http://localhost:5151` |
 | 2 | **Workspace-Service** (UC2) | ✅ Complete | `http://localhost:5195` |
 | 3 | **Board-Service** (UC3) | ✅ Complete | `http://localhost:5231` |
-| 4 | Task-Service | 🔜 Upcoming | — |
+| 4 | **List/Column-Service** (UC4) | ✅ Complete | `http://localhost:5004` |
 | 5 | Comment-Service | 🔜 Upcoming | — |
 | 6 | Notification-Service | 🔜 Upcoming | — |
 | 7 | File/Attachment-Service | 🔜 Upcoming | — |
@@ -113,6 +113,25 @@ FlowBoard/
     ├── Services/
     │   ├── IBoardService.cs
     │   └── BoardServiceImpl.cs
+    ├── appsettings.json
+    └── Program.cs
+│
+└── FlowBoard.Column/                # UC4 — List/Column Service
+    ├── Controllers/
+    │   └── ListController.cs
+    ├── DTOs/
+    ├── Exceptions/
+    ├── Infrastructure/
+    │   └── ListDbContext.cs
+    ├── Migrations/
+    ├── Models/
+    │   └── TaskList.cs
+    ├── Repositories/
+    │   ├── IListRepository.cs
+    │   └── ListRepository.cs
+    ├── Services/
+    │   ├── IListService.cs
+    │   └── ListServiceImpl.cs
     ├── appsettings.json
     └── Program.cs
 ```
@@ -313,9 +332,60 @@ Swagger UI: `http://localhost:5231/swagger`
 
 ---
 
+## UC4 — List/Column Service
+
+### Responsibilities
+- Manage vertical columns (Lists) within a Board.
+- Support for reordering lists within a board.
+- Archival system — move lists to an archive instead of immediate deletion.
+- Board Transfer — move an entire list (and eventually its tasks) to another board.
+- **SAGA Implementation**: Automatically deletes all associated lists when a Board is deleted (triggered by Board Service).
+
+### API Endpoints
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/lists` | ✅ | Create a new list on a board |
+| GET | `/api/lists/{id}` | ✅ | Get list details |
+| GET | `/api/lists/board/{id}` | ✅ | Get all active lists for a board |
+| GET | `/api/lists/board/{id}/archived` | ✅ | Get archived lists for a board |
+| PUT | `/api/lists/{id}` | ✅ | Update list name/color |
+| PUT | `/api/lists/board/{id}/reorder` | ✅ | Bulk reorder list positions |
+| PUT | `/api/lists/{id}/move` | ✅ | Move list to a different board |
+| POST | `/api/lists/{id}/archive` | ✅ | Archive a list |
+| POST | `/api/lists/{id}/unarchive` | ✅ | Restore an archived list |
+| DELETE | `/api/lists/{id}` | ✅ | Permanently delete a list |
+
+### Setup — List Service
+
+#### 1. Configure `appsettings.json`
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=flowboard_list;Username=postgres;Password=YOUR_PASSWORD"
+  },
+  "Jwt": {
+    "Secret": "YourSuperSecretKeyMustBeAtLeast32CharactersLong!"
+  }
+}
+```
+
+#### 2. Apply migrations & run
+
+```bash
+cd FlowBoard.Column
+dotnet ef database update
+dotnet run
+```
+
+Swagger UI: `http://localhost:5004/swagger`
+
+---
+
 ## Running the Architecture
 
-To run the full stack, open three terminals:
+To run the full stack, open four terminals:
 
 ```bash
 # Terminal 1 — Auth
@@ -326,7 +396,11 @@ cd FlowBoard/FlowBoard.Workspace && dotnet run
 
 # Terminal 3 — Board
 cd FlowBoard/FlowBoard.Board && dotnet run
+
+# Terminal 4 — List (Column)
+cd FlowBoard/FlowBoard.Column && dotnet run
 ```
+
 
 
 Both databases are created automatically on first run via `db.Database.Migrate()` in `Program.cs`.

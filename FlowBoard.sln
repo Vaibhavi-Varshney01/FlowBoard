@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBoard.Workspace", "Flow
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBoard.Board", "FlowBoard.Board\FlowBoard.Board.csproj", "{885410DA-CC31-4B5F-8674-1FEF6F3F086B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBoard.Column", "FlowBoard.Column\FlowBoard.Column.csproj", "{375D1899-0DBF-49CB-A5A9-E9062A0CB8FF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -29,5 +31,9 @@ Global
 		{885410DA-CC31-4B5F-8674-1FEF6F3F086B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{885410DA-CC31-4B5F-8674-1FEF6F3F086B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{885410DA-CC31-4B5F-8674-1FEF6F3F086B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{375D1899-0DBF-49CB-A5A9-E9062A0CB8FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{375D1899-0DBF-49CB-A5A9-E9062A0CB8FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{375D1899-0DBF-49CB-A5A9-E9062A0CB8FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{375D1899-0DBF-49CB-A5A9-E9062A0CB8FF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

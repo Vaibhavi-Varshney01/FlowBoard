@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 1 | **Auth/User-Service** (UC1) | ✅ Complete | `http://localhost:5151` |
 | 2 | **Workspace-Service** (UC2) | ✅ Complete | `http://localhost:5195` |
-| 3 | Board-Service | 🔜 Upcoming | — |
+| 3 | **Board-Service** (UC3) | ✅ Complete | `http://localhost:5231` |
 | 4 | Task-Service | 🔜 Upcoming | — |
 | 5 | Comment-Service | 🔜 Upcoming | — |
 | 6 | Notification-Service | 🔜 Upcoming | — |
@@ -90,6 +90,29 @@ FlowBoard/
     ├── Services/
     │   ├── IWorkspaceService.cs
     │   └── WorkspaceServiceImpl.cs
+    ├── appsettings.json
+    └── Program.cs
+│
+└── FlowBoard.Board/                 # UC3 — Board Service
+    ├── Authorization/
+    │   ├── BoardVisibilityRequirement.cs
+    │   └── BoardVisibilityHandler.cs
+    ├── Controllers/
+    │   └── BoardController.cs
+    ├── DTOs/
+    ├── Exceptions/
+    ├── Infrastructure/
+    │   └── BoardDbContext.cs
+    ├── Migrations/
+    ├── Models/
+    │   ├── Board.cs
+    │   └── BoardMember.cs
+    ├── Repositories/
+    │   ├── IBoardRepositories.cs
+    │   └── BoardRepository.cs
+    ├── Services/
+    │   ├── IBoardService.cs
+    │   └── BoardServiceImpl.cs
     ├── appsettings.json
     └── Program.cs
 ```
@@ -237,19 +260,74 @@ Swagger UI: `http://localhost:5195/swagger`
 
 ---
 
-## Running Both Services Together
+## UC3 — Board Service
 
-Open two terminals:
+### Responsibilities
+- Full Board CRUD with visibility levels (PUBLIC / PRIVATE)
+- Fine-grained board member management (ADMIN, MEMBER, OBSERVER)
+- Authorization policy: Only members or creator can view PRIVATE boards
+- Ownership logic: Only the creator or an ADMIN can edit, close, or delete a board
+- Role-based actions: Only ADMINs can add/remove members or change roles
+- Creator is automatically added as ADMIN on creation
+
+### API Endpoints
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/boards` | ✅ | Create a new board (owner auto-added as ADMIN) |
+| GET | `/api/boards/{id}` | ⚠️ | Get board (PUBLIC = open, PRIVATE = member only) |
+| GET | `/api/boards/workspace/{id}` | ✅ | List all boards in a specific workspace |
+| GET | `/api/boards/my` | ✅ | List all boards the current user is a member of |
+| PUT | `/api/boards/{id}` | ✅ | Update board name/description (ADMIN only) |
+| PUT | `/api/boards/{id}/close` | ✅ | Close a board (ADMIN only) |
+| DELETE | `/api/boards/{id}` | ✅ | Delete a board (ADMIN only) |
+| POST | `/api/boards/{id}/members` | ✅ | Add a new member (ADMIN only) |
+| DELETE | `/api/boards/{id}/members/{uId}` | ✅ | Remove a member (ADMIN only) |
+| PUT | `/api/boards/{id}/members/{uId}/role` | ✅ | Update member role (ADMIN only) |
+| GET | `/api/boards/{id}/members` | ✅ | List all board members |
+
+### Setup — Board Service
+
+#### 1. Configure `appsettings.json`
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=flowboard_board;Username=postgres;Password=YOUR_PASSWORD"
+  },
+  "Jwt": {
+    "Secret": "YourSuperSecretKeyMustBeAtLeast32CharactersLong!"
+  }
+}
+```
+
+#### 2. Apply migrations & run
 
 ```bash
-# Terminal 1 — Auth Service
-cd FlowBoard/FlowBoard.Auth
-dotnet run
-
-# Terminal 2 — Workspace Service
-cd FlowBoard/FlowBoard.Workspace
+cd FlowBoard.Board
+dotnet ef database update
 dotnet run
 ```
+
+Swagger UI: `http://localhost:5231/swagger`
+
+---
+
+## Running the Architecture
+
+To run the full stack, open three terminals:
+
+```bash
+# Terminal 1 — Auth
+cd FlowBoard/FlowBoard.Auth && dotnet run
+
+# Terminal 2 — Workspace
+cd FlowBoard/FlowBoard.Workspace && dotnet run
+
+# Terminal 3 — Board
+cd FlowBoard/FlowBoard.Board && dotnet run
+```
+
 
 Both databases are created automatically on first run via `db.Database.Migrate()` in `Program.cs`.
 

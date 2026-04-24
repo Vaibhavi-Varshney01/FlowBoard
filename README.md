@@ -12,7 +12,7 @@
 | 2 | **Workspace-Service** (UC2) | ✅ Complete | `http://localhost:5195` |
 | 3 | **Board-Service** (UC3) | ✅ Complete | `http://localhost:5231` |
 | 4 | **List/Column-Service** (UC4) | ✅ Complete | `http://localhost:5004` |
-| 5 | Comment-Service | 🔜 Upcoming | — |
+| 5 | **Task/Card-Service** (UC5) | ✅ Complete | `http://localhost:5005` |
 | 6 | Notification-Service | 🔜 Upcoming | — |
 | 7 | File/Attachment-Service | 🔜 Upcoming | — |
 | 8 | Activity/Audit-Service | 🔜 Upcoming | — |
@@ -383,9 +383,58 @@ Swagger UI: `http://localhost:5004/swagger`
 
 ---
 
+## UC5 — Task/Card Service
+
+### Responsibilities
+- Manage individual task cards within lists.
+- **Activity Logging**: Automatically logs every action (created, moved, assigned, priority change).
+- **Background Worker**: `OverdueCardWorker` runs every hour to scan for and log overdue tasks.
+- **Filtering**: Multi-criteria search by assignee, priority, status, and due date.
+- **Move & Reorder**: Support for moving cards between lists and reordering within a list.
+- **SAGA Implementation**: Deletes all cards when a List or Board is deleted.
+
+### API Endpoints
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/cards` | ✅ | Create a new card |
+| GET | `/api/cards/{id}` | ✅ | Get card details |
+| GET | `/api/cards/list/{id}` | ✅ | Get all cards in a list |
+| GET | `/api/cards/board/{id}` | ✅ | Get all cards on a board |
+| GET | `/api/cards/overdue` | ✅ | Get all overdue cards |
+| GET | `/api/cards/{id}/activity` | ✅ | Get the activity history for a card |
+| GET | `/api/cards/filter` | ✅ | Search cards with filters |
+| PUT | `/api/cards/{id}/move` | ✅ | Move card to another list/board |
+| PUT | `/api/cards/{id}/assignee` | ✅ | Assign or unassign a user |
+| PUT | `/api/cards/{id}/priority` | ✅ | Change card priority |
+
+### Setup — Task Service
+
+#### 1. Configure `appsettings.json`
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=flowboard_card;Username=postgres;Password=YOUR_PASSWORD"
+  }
+}
+```
+
+#### 2. Apply migrations & run
+
+```bash
+cd FlowBoard.Task
+dotnet ef database update
+dotnet run
+```
+
+Swagger UI: `http://localhost:5005/swagger`
+
+---
+
 ## Running the Architecture
 
-To run the full stack, open four terminals:
+To run the full stack, open five terminals:
 
 ```bash
 # Terminal 1 — Auth
@@ -399,7 +448,11 @@ cd FlowBoard/FlowBoard.Board && dotnet run
 
 # Terminal 4 — List (Column)
 cd FlowBoard/FlowBoard.Column && dotnet run
+
+# Terminal 5 — Task (Card)
+cd FlowBoard/FlowBoard.Task && dotnet run
 ```
+
 
 
 

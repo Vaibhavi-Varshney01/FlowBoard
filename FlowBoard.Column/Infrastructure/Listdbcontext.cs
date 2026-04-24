@@ -1,3 +1,4 @@
+using FlowBoard.List.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace FlowBoard.List.Infrastructure
@@ -7,18 +8,20 @@ namespace FlowBoard.List.Infrastructure
         public ListDbContext(DbContextOptions<ListDbContext> options)
             : base(options) { }
 
-        public DbSet<Models.TaskList> TaskLists => Set<Models.TaskList>();
+        public DbSet<TaskList> TaskLists => Set<TaskList>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // Ensure positions are unique per board among active (non-archived) lists
-            // enforced at the application layer; partial unique index via migration
-            modelBuilder.Entity<Models.TaskList>()
+            // Unique position per board
+            modelBuilder.Entity<TaskList>()
                 .HasIndex(l => new { l.BoardId, l.Position })
-                .HasFilter("is_archived = false")
                 .IsUnique();
+
+            // Index for faster lookups by board
+            modelBuilder.Entity<TaskList>()
+                .HasIndex(l => l.BoardId);
         }
     }
 }

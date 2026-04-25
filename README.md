@@ -15,7 +15,7 @@
 | 5 | **Task/Card-Service** (UC5) | ✅ Complete | `http://localhost:5246` |
 | 6 | **Comment/Attachment** (UC6) | ✅ Complete | `http://localhost:5006` |
 | 7 | **Checklist/Label-Service** (UC7) | ✅ Complete | `http://localhost:5063` |
-| 8 | Notification-Service | 🔜 Upcoming | — |
+| 8 | **Notification-Service** (UC8) | ✅ Complete | `http://localhost:5011` |
 | 9 | Activity/Audit-Service | 🔜 Upcoming | — |
 | 10 | Email-Service | 🔜 Upcoming | — |
 
@@ -47,7 +47,8 @@ FlowBoard/
 ├── FlowBoard.Column/                # UC4 — List/Column Service
 ├── FlowBoard.Task/                  # UC5 — Task/Card Service
 ├── FlowBoard.Comment/               # UC6 — Comment & Attachment Service
-└── FlowBoard.Checklist/             # UC7 — Checklist & Label Service
+├── FlowBoard.Checklist/             # UC7 — Checklist & Label Service
+└── FlowBoard.Notification/          # UC8 — Notification Service
     ├── Controllers/
     ├── Exceptions/
     ├── Infrastructure/
@@ -161,6 +162,26 @@ Swagger UI: `http://localhost:5063/swagger`
 
 ---
 
+## UC8 — Notification Service
+
+### Responsibilities
+- **Real-Time Updates**: Pushes instant in-app notifications to users via SignalR.
+- **Event-Driven**: Consumes RabbitMQ events for assignments, mentions, comments, and task movements.
+- **Scheduled Reminders**: Runs background jobs with Quartz.NET to send due-date reminders (1 day / 1 hour before).
+- **Email Fallback**: Integrates with SendGrid to send transactional emails.
+
+### Setup — Notification Service
+
+```bash
+cd FlowBoard.Notification
+dotnet ef database update
+dotnet run
+```
+
+Swagger UI: `http://localhost:5011/swagger`
+
+---
+
 ## Running the Architecture
 
 To run the full stack, open terminal windows for all services:
@@ -177,6 +198,7 @@ dotnet run --project FlowBoard.Column
 dotnet run --project FlowBoard.Task
 dotnet run --project FlowBoard.Comment
 dotnet run --project FlowBoard.Checklist
+dotnet run --project FlowBoard.Notification
 ```
 
 ---

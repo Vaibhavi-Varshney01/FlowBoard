@@ -14,9 +14,10 @@
 | 4 | **List/Column-Service** (UC4) | ✅ Complete | `http://localhost:5004` |
 | 5 | **Task/Card-Service** (UC5) | ✅ Complete | `http://localhost:5246` |
 | 6 | **Comment/Attachment** (UC6) | ✅ Complete | `http://localhost:5006` |
-| 7 | Notification-Service | 🔜 Upcoming | — |
-| 8 | Activity/Audit-Service | 🔜 Upcoming | — |
-| 9 | Email-Service | 🔜 Upcoming | — |
+| 7 | **Checklist/Label-Service** (UC7) | ✅ Complete | `http://localhost:5063` |
+| 8 | Notification-Service | 🔜 Upcoming | — |
+| 9 | Activity/Audit-Service | 🔜 Upcoming | — |
+| 10 | Email-Service | 🔜 Upcoming | — |
 
 ---
 
@@ -45,7 +46,8 @@ FlowBoard/
 ├── FlowBoard.Board/                 # UC3 — Board Service
 ├── FlowBoard.Column/                # UC4 — List/Column Service
 ├── FlowBoard.Task/                  # UC5 — Task/Card Service
-└── FlowBoard.Comment/               # UC6 — Comment & Attachment Service
+├── FlowBoard.Comment/               # UC6 — Comment & Attachment Service
+└── FlowBoard.Checklist/             # UC7 — Checklist & Label Service
     ├── Controllers/
     ├── Exceptions/
     ├── Infrastructure/
@@ -140,6 +142,25 @@ Swagger UI: `http://localhost:5006/swagger`
 
 ---
 
+## UC7 — Checklist & Label Service
+
+### Responsibilities
+- **Checklist Management**: Create and manage task checklists.
+- **Label Management**: Create and assign colored labels to task cards.
+- **Progress Tracking**: Calculate completion percentages of checklists.
+
+### Setup — Checklist Service
+
+```bash
+cd FlowBoard.Checklist
+dotnet ef database update
+dotnet run
+```
+
+Swagger UI: `http://localhost:5063/swagger`
+
+---
+
 ## Running the Architecture
 
 To run the full stack, open terminal windows for all services:
@@ -155,6 +176,7 @@ dotnet run --project FlowBoard.Board
 dotnet run --project FlowBoard.Column
 dotnet run --project FlowBoard.Task
 dotnet run --project FlowBoard.Comment
+dotnet run --project FlowBoard.Checklist
 ```
 
 ---

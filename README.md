@@ -15,9 +15,8 @@
 | 5 | **Task/Card-Service** (UC5) | ✅ Complete | `http://localhost:5246` |
 | 6 | **Comment/Attachment** (UC6) | ✅ Complete | `http://localhost:5006` |
 | 7 | **Checklist/Label-Service** (UC7) | ✅ Complete | `http://localhost:5063` |
-| 8 | **Notification-Service** (UC8) | ✅ Complete | `http://localhost:5011` |
-| 9 | Activity/Audit-Service | 🔜 Upcoming | — |
-| 10 | Email-Service | 🔜 Upcoming | — |
+| 8 | **Notification & Email Service** (UC8 & UC10) | ✅ Complete | `http://localhost:5011` |
+| 9 | **Web/MVC UI Service** (UC9) | ✅ Complete | `http://localhost:5079` |
 
 ---
 
@@ -48,7 +47,7 @@ FlowBoard/
 ├── FlowBoard.Task/                  # UC5 — Task/Card Service
 ├── FlowBoard.Comment/               # UC6 — Comment & Attachment Service
 ├── FlowBoard.Checklist/             # UC7 — Checklist & Label Service
-└── FlowBoard.Notification/          # UC8 — Notification Service
+└── FlowBoard.Notification/          # UC8 & UC10 — Notification & Email Service
     ├── Controllers/
     ├── Exceptions/
     ├── Infrastructure/
@@ -57,6 +56,7 @@ FlowBoard/
     ├── Services/
     ├── Storage/                     # AWS S3 integration
     └── Events/                      # RabbitMQ Event definitions
+└── FlowBoard.Web/                   # UC9 — Web/MVC UI Service
 ```
 
 ---
@@ -162,7 +162,7 @@ Swagger UI: `http://localhost:5063/swagger`
 
 ---
 
-## UC8 — Notification Service
+## UC8 & UC10 — Notification & Email Service
 
 ### Responsibilities
 - **Real-Time Updates**: Pushes instant in-app notifications to users via SignalR.
@@ -179,6 +179,25 @@ dotnet run
 ```
 
 Swagger UI: `http://localhost:5011/swagger`
+
+---
+
+## UC9 — Web/MVC UI Service
+
+### Responsibilities
+- **Frontend Layer**: Acts as the central UI for members, board owners, and administrators using ASP.NET Core MVC & Razor Pages.
+- **API Coordinator**: Uses `IHttpClientFactory` to securely orchestrate inter-service communication with the backend microservices.
+- **Session Auth**: Manages user authentication and securely stores the JWT in a server-side distributed session cache.
+- **Real-Time Collaboration**: Implements `BoardHub` via ASP.NET Core SignalR to push live board updates (card moves, comments, checklist updates) to clients.
+
+### Setup — Web Service
+
+```bash
+cd FlowBoard.Web
+dotnet run
+```
+
+Access the Web Application: `http://localhost:5079/`
 
 ---
 
@@ -199,6 +218,7 @@ dotnet run --project FlowBoard.Task
 dotnet run --project FlowBoard.Comment
 dotnet run --project FlowBoard.Checklist
 dotnet run --project FlowBoard.Notification
+dotnet run --project FlowBoard.Web
 ```
 
 ---

@@ -18,6 +18,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBoard.Checklist", "Flow
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBoard.Notification", "FlowBoard.Notification\FlowBoard.Notification.csproj", "{B5D8B893-4B67-42A5-81BC-420A2DC0C83F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBoard.Website", "FlowBoard.Website\FlowBoard.Website.csproj", "{5D7E9089-BAD1-47E8-B018-3E15C6005251}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlowBoard.Web", "FlowBoard.Web\FlowBoard.Web.csproj", "{106BEE75-4589-4303-8C62-D79E9E32499E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -59,5 +63,13 @@ Global
 		{B5D8B893-4B67-42A5-81BC-420A2DC0C83F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B5D8B893-4B67-42A5-81BC-420A2DC0C83F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B5D8B893-4B67-42A5-81BC-420A2DC0C83F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5D7E9089-BAD1-47E8-B018-3E15C6005251}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5D7E9089-BAD1-47E8-B018-3E15C6005251}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5D7E9089-BAD1-47E8-B018-3E15C6005251}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5D7E9089-BAD1-47E8-B018-3E15C6005251}.Release|Any CPU.Build.0 = Release|Any CPU
+		{106BEE75-4589-4303-8C62-D79E9E32499E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{106BEE75-4589-4303-8C62-D79E9E32499E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{106BEE75-4589-4303-8C62-D79E9E32499E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{106BEE75-4589-4303-8C62-D79E9E32499E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

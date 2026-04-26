@@ -33,6 +33,15 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
+    },
+    "Services": {
+      "AuthService": "http://localhost:16000/",
+      "WorkspaceService": "http://localhost:59827/",
+      "BoardService": "http://localhost:24165/",
+      "CardService": "http://localhost:5004/",
+      "NotificationService": "http://localhost:5011/",
+      "LabelService": "http://localhost:5063/",
+      "CommentService": "http://localhost:5006/"
     }
   }
 }

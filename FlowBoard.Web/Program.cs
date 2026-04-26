@@ -34,6 +34,7 @@ builder.Services.AddHttpClient("CommentService", client =>
 builder.Services.AddScoped<IAuthService,         AuthService>();
 builder.Services.AddScoped<IWorkspaceService,    WorkspaceService>();
 builder.Services.AddScoped<IBoardService,        BoardService>();
+builder.Services.AddScoped<IListService,         ListService>();
 builder.Services.AddScoped<ICardService,         CardService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<ILabelService,        LabelService>();
@@ -79,7 +80,6 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
